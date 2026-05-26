@@ -27,6 +27,7 @@ class EnTeteDocumentController extends Controller
     {
         //  Récupération de la société active
         $societeId = session('current_societe_id');
+        $user = Auth::user();
 
         if (!$societeId) {
             return redirect()->route('dashboard')
@@ -44,23 +45,29 @@ class EnTeteDocumentController extends Controller
         ];
 
         $typeCode = $typeMap[$type] ?? 'D';
-
+        $dateDebut= request('date_debut') ;
+        $dateFin= request('date_fin');
         
-        $documents = EnTeteDocument::with(['societe', 'client'])
+        $query = EnTeteDocument::with(['societe', 'client'])
             ->where('type_document', $typeCode)
-            ->where('societe_id', $societeId)
-            ->orderBy('date_document', 'desc')
-            ->orderBy('code_document', 'desc')
-            ->get();
-
+            ->where('societe_id', $societeId);
+            if (!empty($dateDebut) && !empty($dateFin)){
+                $query->whereBetween('date_document', [$dateDebut, $dateFin]);
+            }
+            if(!empty(request('statut_choix'))){
+                $query->where('statut',request('statut_choix'));
+            }
+            $documents=$query->orderBy('date_document', 'desc')
+                ->orderBy('code_document', 'desc')
+                ->get();
+        
        
         $view = match ($type) {
             'facture' => 'facture.index',
             'avoir'   => 'avoir.index',
             default   => 'devis.index',
         };
-        
-        return view($view, compact('documents', 'type'));
+        return view($view, compact('documents', 'type', 'user'));
     }
 
     
@@ -93,6 +100,11 @@ class EnTeteDocumentController extends Controller
 
     if (!$societeId) {
         return back()->withErrors('Aucune société sélectionnée.');
+    }
+ 
+    if (Auth::check() && Auth::user()->role == 'visiteur') {
+        return redirect()->route('dashboard') 
+            ->withErrors("Accès refusé : Vous n'avez pas les droits nécessaires pour créer un document.");
     }
 
     // Mapping pour obtenir le code (F, D, A)
@@ -133,6 +145,10 @@ class EnTeteDocumentController extends Controller
             return back()->withErrors('Erreur de contexte de société. Réessayez après avoir sélectionné une société.');
         }
 
+        if (Auth::check() && Auth::user()->role == 'visiteur') {
+        return redirect()->route('dashboard') 
+            ->withErrors("Accès refusé : Vous n'avez pas les droits nécessaires pour modifier un document.");
+    }
         $validated = $request->validate([
             'code_document' => [
                 'required',
@@ -149,13 +165,17 @@ class EnTeteDocumentController extends Controller
             'total_ttc'     => 'required|numeric',
             'client_id' => 'required|integer|exists:clients,id',
             'lignes'        => 'required|array|min:1',
-            'lignes.*.produit_code'     => 'required|string', 
             'lignes.*.description'      => 'nullable|string',
             'lignes.*.quantite'         => 'required|numeric|min:0.01',
             'lignes.*.prix_unitaire_ht' => 'required|numeric',
             'lignes.*.taux_tva'         => 'required|numeric',
             'lignes.*.total_ttc'        => 'required|numeric',
             'statut'                    => 'nullable|string',
+            'lignes.*.produit_code' => 'required|exists:produits,code_produit',], [
+                'lignes.*.produit_code.exists' => 'Le produit saisi n\'existe pas.',
+                'lignes.*.produit_code.required' => 'Veuillez choisir un produit.',
+            
+        
         ]);
        
 
@@ -200,8 +220,11 @@ class EnTeteDocumentController extends Controller
                 foreach ($validated['lignes'] as $ligne) {
                     $produit = Produit::where('code_produit', $ligne['produit_code'])
                                       ->where('id_societe', $societeId)
-                                      ->firstOrFail();
-
+                                      ->first();
+                    if (!$produit) {
+                            return redirect()->back()
+                                            ->with('error', 'Produit invalide : ' . $request->lignes[$i]['produit_code']);
+                    }
                     LigneDocument::create([
                         'document_id'      => $document->id,
                         'societe_id'=>$document->societe_id,
@@ -269,6 +292,11 @@ class EnTeteDocumentController extends Controller
        
         $societeId = session('current_societe_id');
 
+        if (Auth::check() && Auth::user()->role == 'visiteur') {
+            return redirect()->route('dashboard') 
+                ->withErrors("Accès refusé : Vous n'avez pas les droits nécessaires pour modifier un document.");
+        }
+
         //  Récupérer le document en filtrant par la société active
         $document = EnTeteDocument::with('lignes')
             ->where('societe_id', $societeId)
@@ -287,12 +315,15 @@ class EnTeteDocumentController extends Controller
             'commentaire'=> 'nullable|string',
             'lignes'        => 'sometimes|array',
             'lignes.*.id'   => 'nullable|exists:ligne_documents,id',
-            'lignes.*.produit_code' => 'required|string',
             'lignes.*.description'  => 'nullable|string',
             'lignes.*.quantite'     => 'required|numeric|min:0.01',
             'lignes.*.prix_unitaire_ht' => 'required|numeric',
             'lignes.*.taux_tva'         => 'required|numeric',
             'lignes.*.total_ttc'        => 'required|numeric',
+            'lignes.*.produit_code' => 'required|exists:produits,code_produit',], [
+                'lignes.*.produit_code.exists' => 'Le produit saisi n\'existe pas.',
+                'lignes.*.produit_code.required' => 'Veuillez choisir un produit.',
+            
         ]);
         
         
@@ -323,8 +354,11 @@ class EnTeteDocumentController extends Controller
                     // SÉCURITÉ : Trouver le produit en filtrant par société
                     $produit = Produit::where('code_produit', $ligneData['produit_code'])
                                       ->where('id_societe', $societeId)
-                                      ->firstOrFail();
-
+                                      ->first();
+                    if (!$produit) {
+                            return redirect()->back()
+                                            ->with('error', 'Produit invalide : ' . $request->lignes[$i]['produit_code']);
+                        }
                     if (isset($ligneData['id']) && !empty($ligneData['id'])) {
                         $ligne = LigneDocument::find($ligneData['id']);
                         $ancienneQuantite = $ligne->quantite;
@@ -406,7 +440,10 @@ class EnTeteDocumentController extends Controller
     {
         $societeId = session('current_societe_id');
         
-        
+        if (Auth::check() && Auth::user()->role == 'visiteur') {
+            return redirect()->route('dashboard') 
+                ->withErrors("Accès refusé : Vous n'avez pas les droits nécessaires pour supprimer un document.");
+        }
         $document = EnTeteDocument::where('societe_id', $societeId)->findOrFail($id);
         
         $type = $document->type_document;

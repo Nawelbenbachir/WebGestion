@@ -6,6 +6,7 @@ use App\Models\Produit;
 use Illuminate\Http\Request;
 use App\Models\LigneDocument;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class ProduitController extends Controller
 {
@@ -16,6 +17,8 @@ class ProduitController extends Controller
     {
         //  Récupération de la société active à partir de la session
         $societeId = session('current_societe_id');
+        $user=Auth::user();
+       
 
         if (!$societeId) {
             return redirect()->route('dashboard')->with('error', 'Veuillez sélectionner une société de travail pour afficher les produits.');
@@ -26,7 +29,7 @@ class ProduitController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        return view('produits.index', compact('produits'));
+        return view('produits.index', compact('produits','user'));
     }
     
     /**
@@ -40,7 +43,9 @@ class ProduitController extends Controller
         if (!$societeId) {
             return redirect()->route('dashboard')->with('error', 'Veuillez sélectionner une société de travail.');
         }
-
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('produits.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un produit.");
+        }
         //  Récupérer toutes les catégories existantes pour la société active
         $categories = Produit::where('id_societe', $societeId)
             ->pluck('categorie') // récupérer uniquement le champ catégorie
@@ -70,7 +75,7 @@ class ProduitController extends Controller
     public function edit($id)
     {
         $societeId = session('current_societe_id');
-
+       
         //  SÉCURITÉ : Récupérer le produit seulement s'il appartient à la société active
         $produit = Produit::where('id_societe', $societeId)->findOrFail($id);
         
@@ -95,7 +100,9 @@ class ProduitController extends Controller
         if (!$societeId) {
             return back()->withErrors('Erreur : Aucune société de travail sélectionnée.');
         }
-
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('produits.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un produit.");
+        }
         //  SÉCURITÉ : Scoper les règles 'unique' à la société active
         $validated = $request->validate([
             // code_comptable unique DANS CETTE SOCIÉTÉ
@@ -158,7 +165,9 @@ class ProduitController extends Controller
         if ($produit->id_societe !== $societeId) {
             abort(403, 'Accès non autorisé à ce produit.');
         }
-
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('produits.index')->withErrors("Accès refusé : Vous n'avez pas la permission de modifier un produit.");
+        }
         //  SÉCURITÉ : Scoper les règles 'unique' à la société active et ignorer l'ID du produit
         $validated = $request->validate([
             // code_comptable unique DANS CETTE SOCIÉTÉ, ignorer l'ID actuel
@@ -199,7 +208,9 @@ class ProduitController extends Controller
     public function destroy($id)
     {
         $societeId = session('current_societe_id');
-        
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('produits.index')->withErrors("Accès refusé : Vous n'avez pas la permission de supprimer un produit.");
+        }
        
         $produit = Produit::where('id_societe', $societeId)->findOrFail($id);
         $lignes=LigneDocument::where('societe_id', $societeId)

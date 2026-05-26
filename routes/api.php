@@ -18,24 +18,27 @@ use App\Http\Controllers\Api\ClientApiController;
 
     //plus de sanctum car redirige automatiquement vers page login ss postman
 
-        Route::get('/stat-vente/produit/{id}', [StatistiqueController::class, 'ventesParProduitGlobal']);
+        Route::get('/stat-vente/produit/{id}', [StatistiqueController::class, 'ventesParProduitGlobal'])
+        ->middleware('auth:sanctum');
+           //top5 client par an 
+        Route::get('stat-vente/top-clients/{annee}', [StatistiqueController::class, 'topClientsAnnee'])
+        ->middleware('auth:sanctum');
+        // Route::get('/stat-vente/periode/{annee}/{mois}', [StatistiqueController::class, 'ventesParPeriodeGlobal'])
         // ->middleware('auth:sanctum');
-        Route::get('/stat-vente/periode/{annee}/{mois}', [StatistiqueController::class, 'ventesParPeriodeGlobal']);
-        // ->middleware('auth:sanctum');
-        Route::get('/stat-vente/produit/{id}/{annee}/{mois}', [StatistiqueController::class, 'ventesParProduitEtMois']);
-        // ->middleware('auth:sanctum');
+        Route::get('/stat-vente/produit/{id}/{annee}/{mois}', [StatistiqueController::class, 'ventesParProduitEtMois'])
+        ->middleware('auth:sanctum');
 
 
      // On peut passer la societe_id en paramètre de requête (?societe_id=X)
-    Route::get('documents', [EnteteDocumentController::class, 'index']);
-    // ->middleware('auth:sanctum');
-    
+    Route::get('documents', [EnteteDocumentController::class, 'index'])
+     ->middleware('auth:sanctum');
     // Route pour voir UN document spécifique (avec ses lignes)
-    Route::get('documents/{id}', [EnteteDocumentController::class, 'show']);
-    // ->middleware('auth:sanctum');
+    Route::get('documents/{id}', [EnteteDocumentController::class, 'show'])
+    ->middleware('auth:sanctum');
     Route::get('clients/{id}', [ClientApiController::class, 'show'])
     ->middleware('auth:sanctum');
     Route::get('clients', [ClientApiController::class, 'index'])
      ->middleware('auth:sanctum');    
     Route::get('clients/{id}/documents', [ClientApiController::class, 'show'])
      ->middleware('auth:sanctum');
+  

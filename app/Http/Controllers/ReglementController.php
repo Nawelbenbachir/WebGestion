@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Models\Societe;
 use App\Models\ActiviteLog;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class ReglementController extends Controller
 {
@@ -20,11 +21,12 @@ class ReglementController extends Controller
     public function index()
     {
         $societeId=session('current_societe_id');
+        $user=Auth::user();
         $reglements = Reglement::with('document')
         ->where('societe_id', $societeId)
         ->orderby('numero_reglement','desc')
         ->get();
-        return view('reglements.index', compact('reglements'));
+        return view('reglements.index', compact('reglements','user'));
     }
 
     /**
@@ -55,7 +57,11 @@ class ReglementController extends Controller
     }
 
  public function store(Request $request)
+
 {
+     if(Auth::user()->role=='visiteur'){
+            return redirect()->route('reglements.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un règlement.");
+        }
     $request->validate([
         'client_id'      => 'required|exists:clients,id',
         'document_ids'   => 'required|array|min:1',
@@ -170,6 +176,7 @@ class ReglementController extends Controller
 
     public function edit($id)
     {
+       
         $reglement = Reglement::findOrFail($id);
         return view('reglements.edit', compact('reglement'));
     }
@@ -179,6 +186,9 @@ class ReglementController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if(Auth::user()->role=='visiteur'){
+            return redirect()->route('reglements.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un règlement.");
+        }
         $validated = $request->validate([
             'mode'        => 'required|string',
             'montant'     => 'required|numeric|min:0.01',
@@ -194,6 +204,9 @@ class ReglementController extends Controller
 
     public function destroy($id)
     {
+        if(Auth::user()->role=='visiteur'){
+            return redirect()->route('reglements.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un règlement.");
+        }
         $reglement = Reglement::findOrFail($id);
         if ($reglement->exporte==true) {
             return back()->withErrors(['error' => 'Ce règlement est déjà exporté et ne peut plus être supprimé.']);
@@ -205,8 +218,8 @@ class ReglementController extends Controller
         }
         DB::transaction(function() use ($reglement) {
         foreach ($reglement->document as $document) {
+            
             $montantImpute = $document->pivot->montant;
-
             if ($document->type_document === 'A') {
                 $nouveauSolde = round($document->solde - abs($montantImpute), 2);
             } else {
@@ -320,7 +333,7 @@ public function exportReglements(Request $request)
                 $codecli = $reg->client->code_cli;
                 $compteClient = $reg->client->code_comptable;
 
-                // LIGNE 1 : BANQUE (512) - l'argent rentre
+                //  BANQUE (512) - l'argent rentre
                 fputcsv($handle, [
                     $societe->journal_reglements,
                     $date,
@@ -333,7 +346,7 @@ public function exportReglements(Request $request)
                     ''
                 ], ';');
 
-                // LIGNE 2 : CLIENT (411) - la dette diminue
+                //  CLIENT (411) - la dette diminue
                 fputcsv($handle, [
                     $societe->journal_reglements,
                     $date,

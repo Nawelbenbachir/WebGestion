@@ -86,6 +86,7 @@
     </div>
 
     {{-- ACTIONS --}}
+    @if (auth()->check() && auth()->user()->role != 'visiteur')
     <div class="flex justify-end items-center gap-3 p-4 border-t bg-gray-50 dark:bg-gray-900 rounded-b-lg mt-2">
         <x-primary-button class="px-6 py-2 shadow-md">
             Enregistrer
@@ -95,4 +96,5 @@
             Annuler
         </button>
     </div>
+    @endif
 </form>

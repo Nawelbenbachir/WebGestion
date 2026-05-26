@@ -37,6 +37,10 @@ class DashboardComposer
                 'avoirs_count'=>0,
                 'low_stock_products'=>collect(),
                 'low_stock_count'=>0,
+                'ca_6_mois'=>0,
+                'graphe_ca'=>collect(),
+                'top_clients'=>collect(),
+                'monthly_ca' => 0,
            
             ]);
             return;
@@ -44,14 +48,43 @@ class DashboardComposer
 
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
-
+        $start6MonthsAgo=Carbon::now()->subMonths(6)->startOfMonth();
+        $anneeSelectionnee= request('annee', Carbon::now()->year);
+        //CA par client par année 
+        $caParClient=Reglement::selectRaw('client_id,SUM(montant) as total_ca,clients.societe as nom_client')
+                        ->join('clients','client_id','=','clients.id')
+                        ->whereHas('document',function($query)use($currentSocieteId){
+                            $query->where('societe_id',$currentSocieteId);
+                                  
+                        })
+                        ->where('date_reglement','>=', Carbon::createFromDate($anneeSelectionnee, 1, 1)->startOfDay())
+                        ->where('date_reglement','<=', Carbon::createFromDate($anneeSelectionnee, 12, 31)->endOfDay())
+                        ->groupBy('client_id','clients.societe')
+                        ->orderByDesc('total_ca')
+                        ->get();
+        //Chiffre d'affaires des 6 derniers mois
+        $months6_ca = Reglement::whereHas('document', function ($query) use ($currentSocieteId) {
+                            $query->where('societe_id', $currentSocieteId);
+                                  
+                        })
+                        ->whereBetween('date_reglement', [$start6MonthsAgo, $endOfMonth])
+                        ->sum('montant');
         //  Chiffre d'Affaires du Mois 
         $monthly_ca = Reglement::whereHas('document', function ($query) use ($currentSocieteId) {
-                            $query->where('societe_id', $currentSocieteId)
-                                  ->where('type_document', 'F');
+                            $query->where('societe_id', $currentSocieteId);
+                                  
                         })
                         ->whereBetween('date_reglement', [$startOfMonth, $endOfMonth])
                         ->sum('montant');
+        //graphe ca par mois (6 derniers mois)
+        $graphe_ca=Reglement::selectRaw( 'MONTH(date_reglement) as mois, SUM(montant) as montant')
+                        ->whereHas('document',function($query)use($currentSocieteId){
+                            $query->where('societe_id', $currentSocieteId);
+                        })
+                        ->whereBetween('date_reglement', [$start6MonthsAgo, $endOfMonth])
+                        ->groupBy('mois')
+                        ->orderBy('mois')
+                        ->get();
         // Devis en attente 
         $pending_quotes_count = EnTeteDocument::where('societe_id', $currentSocieteId)
                                     ->where('type_document', 'D')
@@ -68,6 +101,19 @@ class DashboardComposer
         $new_clients_count = Client::where('id_societe', $currentSocieteId)
                                    ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                                    ->count();
+        //Récupération TOP5 clients par CA (6 derniers mois)
+        $top_clients=Reglement::selectRaw('client_id, SUM(montant) as total_ca, clients.societe as nom_client')
+                            ->join('clients', 'client_id', '=', 'clients.id')
+                            ->whereHas('document', function ($query) use ($currentSocieteId) {
+                            $query->where('societe_id', $currentSocieteId);
+                                  
+                        })
+                        ->whereBetween('date_reglement', [$start6MonthsAgo, $endOfMonth])
+                        ->groupBy('client_id','clients.societe')
+                        ->orderBydesc('total_ca')
+                        ->limit(5)
+                        ->get();
+        
         // Récupération des dernières factures 
         $latestInvoices = EnTeteDocument::where('societe_id', $currentSocieteId)
                                     ->where('type_document', 'F')
@@ -99,6 +145,7 @@ class DashboardComposer
             ->get();
         // On transmet les variables à la vue
         $view->with([
+            'ca_6_mois'=>$months6_ca,
             'monthly_ca' => $monthly_ca,
             'pending_quotes_count' => $pending_quotes_count,
             'unpaid_total' => $unpaid_total,
@@ -109,9 +156,12 @@ class DashboardComposer
             'factures_count'=>$factures_count,
             'avoirs_count'=>$avoirs_count,
             'clients_count'=>$clients_count,
+            'top_clients'=>$top_clients,
             'reglements_count'=>$reglements_count,
             'low_stock_products'=>$low_stock_products,
             'low_stock_count'=>$low_stock_products->count(),
+            'graphe_ca'=>$graphe_ca,
+            'ca_client'=>$caParClient,
 
         ]);
     }

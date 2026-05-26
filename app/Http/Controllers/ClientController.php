@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use App\Models\EnTeteDocument;
+use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Validation\Rule;
 
@@ -17,7 +18,7 @@ class ClientController extends Controller
     {
         // Récupération de la société active à partir de la session
         $societeId = session('current_societe_id');
-
+        $user=Auth::user();
         if (!$societeId) {
             return redirect()->route('dashboard')->with('error', 'Veuillez sélectionner une société de travail pour afficher les clients.');
         }
@@ -27,7 +28,7 @@ class ClientController extends Controller
             ->orderBy('nom')
             ->paginate(10);
 
-        return view('clients.index', compact('clients'));
+        return view('clients.index', compact('clients', 'user'));
     }
 
     /**
@@ -35,6 +36,9 @@ class ClientController extends Controller
      */
     public function create()
     {
+        if(Auth::user()->role=='visiteur'){
+            return redirect()->route('clients.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un client.");
+        }
         // On suppose que la vérification de societeId est faite dans un middleware ou sera faite à l'enregistrement
         return view('clients.create');
     }
@@ -49,6 +53,10 @@ class ClientController extends Controller
 
         if (!$societeId) {
             return back()->withErrors('Erreur : Aucune société de travail sélectionnée.');
+        }
+
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('clients.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un client.");
         }
 
         //  SÉCURITÉ : Scoper les règles 'unique' à la société active
@@ -112,6 +120,8 @@ class ClientController extends Controller
     {
         $societeId = session('current_societe_id');
 
+        
+
         //  SÉCURITÉ : Récupérer le client seulement s'il appartient à la société active
         $client = Client::where('id_societe', $societeId)->findOrFail($id);
         
@@ -128,6 +138,9 @@ class ClientController extends Controller
         //  SÉCURITÉ : Vérification IDOR (Insecure Direct Object Reference)
         if ($client->id_societe !== $societeId) {
             abort(403, 'Accès non autorisé à ce client.');
+        }
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('clients.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un client.");
         }
         
         //  SÉCURITÉ : Scoper les règles 'unique' à la société active et ignorer l'ID du client
@@ -183,6 +196,10 @@ class ClientController extends Controller
     public function destroy($id)
     {
         $societeId = session('current_societe_id');
+
+         if(Auth::user()->role=='visiteur'){
+            return redirect()->route('clients.index')->withErrors("Accès refusé : Vous n'avez pas la permission de créer un client.");
+        }
         
         //  SÉCURITÉ : Récupérer et détruire le client en filtrant par la société active
         $client = Client::where('id_societe', $societeId)->findOrFail($id);

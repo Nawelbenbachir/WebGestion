@@ -20,8 +20,6 @@ class StatistiqueResource extends JsonResource
                 'id_produit' => $this->id_produit ?? null,
                 'code_produit' => $this->code_produit ?? null,
                 'description_produit' => $this->description_produit ?? null,
-                'mois' => $this->mois ?? null,
-                'annee' => $this->annee ?? null,
                 'total_ht' => 0.00,
                 'total_tva' => 0.00,
                 'total_ttc' => 0.00,
@@ -33,8 +31,7 @@ class StatistiqueResource extends JsonResource
             'id_produit' => $this->id_produit ?? null,
             'code_produit' => $this->code_produit ?? null,
             'description_produit' => $this->description_produit ?? null,
-            'mois' => $this->mois ?? null,
-            'annee' => $this->annee ?? null,
+           
             
             // Formatage des statistiques
             'total_ht' => round((float)$this->total_ht, 2),

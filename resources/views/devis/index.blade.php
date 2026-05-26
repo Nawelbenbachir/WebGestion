@@ -35,8 +35,14 @@
                 </ul>
             </div>
         @endif
-
-
+<form method="GET" action="{{route('devis.index')}}" >
+         <select name="statut_choix" onchange="this.form.submit()" class="bg-gray-50/50 dark:bg-gray-700/50 mb-5">
+            <option value=""> Tous </option>
+            <option value="brouillon">Brouillon </option>
+            <option value="envoye"> Envoyé </option>
+            <option value="paye">Payé </option>
+        </select> 
+</form>
         @if($documents->isEmpty())
             <div class="flex flex-col items-center justify-center py-12 text-gray-500">
                 <p>Aucun document enregistré.</p>
@@ -45,12 +51,13 @@
             <table class="min-w-full border-separate border-spacing-0">
                 <thead>
                     <tr class="bg-gray-50/50 dark:bg-gray-700/50">
-                        <th class="px-6 py-4 border-b text-center text-xs font-bold text-gray-500 uppercase">Actions</th>
+                        <th  class="px-6 py-4 border-b text-center text-xs font-bold text-gray-500 uppercase">Actions</th>
                         <th class="px-6 py-4 border-b text-center text-xs font-bold text-gray-500 uppercase">Code</th>
                         <th class="px-6 py-4 border-b text-center text-xs font-bold text-gray-500 uppercase">Date</th>
                         <th class="px-6 py-4 border-b text-left text-xs font-bold text-gray-500 uppercase">Client</th>
                         <th class="px-6 py-4 border-b text-right text-xs font-bold text-gray-500 uppercase">Total TTC</th>
-                        <th class="px-6 py-4 border-b text-right text-xs font-bold text-gray-500 uppercase">Statut</th>
+                        <th class="px-6 py-4 border-b text-right text-xs font-bold text-gray-500 uppercase"> Statut</th> 
+                       
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -78,7 +85,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15L12 19L8 15M12 19V5" />
                                         </svg>
                                     </a>
-
+                                    @if (auth()->check() && auth()->user()->role != 'visiteur')
                                     {{--  Édition (Accès direct) --}}
                                     <button type="button"
                                             data-edit-url="{{ route('devis.edit', $document->id) }}"
@@ -147,20 +154,21 @@
                                         </div>
                                     </div>
                                 </div>
+                                @endif
                             </td>
                             <td class="px-6 py-4 text-center font-mono text-sm font-semibold text-gray-600 dark:text-gray-400">
                                 {{ $document->code_document }}
                             </td>
-                             <td class="px-6 py-4 text-center text-sm text-gray-600 dark:text-gray-400">
+                             <td class="px-6 py-4 text-center text-sm text-gray-600 dark:text-gray-400" >
                                 {{ \Carbon\Carbon::parse($document->date_document)->format('d/m/Y') }}
                             </td>
-                            <td class="px-6 py-4 text-left font-medium text-gray-900 dark:text-white">
+                            <td class="px-6 py-4 text-left font-medium text-gray-900 dark:text-white" >
                                 {{ $document->client->societe}}
                             </td>
                             <td class="px-6 py-4 text-right font-bold text-gray-900 dark:text-white whitespace-nowrap">
                                 {{ number_format($document->total_ttc, 2, ',', ' ') }} €
                             </td>
-                            <td class="px-6 py-4 text-right font-bold text-gray-900 dark:text-white whitespace-nowrap">
+                            <td class="px-6 py-4 text-right font-bold text-gray-900 dark:text-white whitespace-nowrap" >
                                <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $modeStyles[$document->statut] ?? 'bg-gray-100' }}">
                                     {{ $Etat[$document->statut] ?? $document->statut }}
                                 </span>

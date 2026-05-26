@@ -47,14 +47,16 @@
 
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
                     @foreach ($clients as $client)
+
                         <tr data-id="{{ $client->id }}" 
                             data-route="clients" 
                             x-show="isMatch($el)"
                             class="group cursor-pointer hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition-all">
-                            
+                           
                             <td class="px-6 py-4 whitespace-nowrap text-center relative">
                                 <div class="flex items-center justify-center space-x-1">
                                     
+                                    @if (auth()->check() && auth()->user()->role != 'visiteur')
                                     {{-- Bouton Édition (Action principale, même style que Facture) --}}
                                     <button type="button" 
                                             data-edit-url="{{ route('clients.edit', $client->id) }}" 
@@ -125,6 +127,7 @@
                                     </div>
                                 </div>
                             </td>
+                            @endif
                             <td class="px-6 py-4 text-center font-mono text-sm font-semibold text-gray-600 dark:text-gray-400">
                                 {{ $client->code_cli }}
                             </td>

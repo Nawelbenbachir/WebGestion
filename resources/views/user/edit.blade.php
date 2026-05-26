@@ -38,6 +38,7 @@
                 <select id="role" name="role" class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm dark:bg-gray-800 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500">
                     <option value="user" @selected(old('role', $user->role) == 'user')>User</option>
                     <option value="admin" @selected(old('role', $user->role) == 'admin')>Admin</option>
+                    <option value="visiteur" @selected(old('role') == 'visiteur')>Visiteur</option>
                 </select>
             </div>
         </div>

@@ -5,19 +5,21 @@
     'hideModal' => false,
 ])
 
+
 <div class="w-full p-6" x-data="{ 
     search: '',
-    // Cette fonction vérifie si une ligne contient le texte recherché
-    isMatch(el) {
-        if (!this.search) return true;
-        return el.innerText.toLowerCase().includes(this.search.toLowerCase());
+    isMatch(el){
+        const search = this.search.toLowerCase();
+        if(!search) return true;
+
+        const text = el.textContent.toLowerCase();
+        return text.includes(search);
     }
 }">
 
    <div class="flex flex-col items-start mb-6 gap-4">
-    
   
-    @if($createRoute)
+    @if($createRoute && auth()->check() && auth()->user()->role != 'visiteur')
         <x-primary-button
             type="button"
             onclick="openModal('{{ route($createRoute) }}{{ request('type') ? '?type=' . request('type') : '' }}')"

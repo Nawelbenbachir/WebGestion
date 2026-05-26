@@ -89,7 +89,9 @@
                             x-show="isMatch($el)"
                             class="group cursor-pointer hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition-all">
                             <td class="px-6 py-4 text-right font-medium text-gray-900 dark:text-white">
-                                <form action="{{ route('reglements.destroy', $reglement->id) }}" method="POST"
+                            @if (auth()->check() && auth()->user()->role != 'visiteur')
+                                
+                            <form action="{{ route('reglements.destroy', $reglement->id) }}" method="POST"
                                     onsubmit="return confirm('Supprimer ce règlement ?')">
                                     @csrf
                                     @method('DELETE')
@@ -101,6 +103,7 @@
                                         </svg>
                                     </button>
                                 </form>
+                            @endif
                             </td>
                             <td class="px-6 py-4 text-right font-medium text-gray-900 dark:text-white">
                                 {{ $reglement->reference}}

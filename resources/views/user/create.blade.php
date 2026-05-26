@@ -37,6 +37,7 @@
                 <select id="role" name="role" class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm dark:bg-gray-800 dark:text-gray-100 focus:ring-green-500 focus:border-green-500">
                     <option value="user" @selected(old('role') == 'user')>User</option>
                     <option value="admin" @selected(old('role') == 'admin')>Admin</option>
+                    <option value="visiteur" @selected(old('role') == 'visiteur')>Visiteur</option>
                 </select>
                 <x-input-error class="mt-1" :messages="$errors->get('role')" />
             </div>

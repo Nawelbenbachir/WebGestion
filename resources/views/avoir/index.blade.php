@@ -2,6 +2,11 @@
     <x-slot name="navigation">
         <x-navigation></x-navigation>
     </x-slot>
+    <form method="GET" action="{{route('avoirs.index')}}" class="mb-4">
+        <input type="date" onchange="this.form.submit()" class= "rounded-md border-gray-300 dark:bg-gray-700 dark:text-white" name="date_debut" value="{{ request('date_debut') }}">
+        <input type="date" onchange="this.form.submit()" class="rounded-md border-gray-300 dark:bg-gray-700 dark:text-white" name="date_fin" value="{{ request('date_fin') }}">
+    </form>
+   @if (auth()->check() && auth()->user()->role != 'visiteur')
     <div>
             <form action="{{ route('export.compta') }}" method="GET" class="flex items-center gap-2 bg-white dark:bg-gray-800 p-2 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                 <div class="flex items-center gap-1">
@@ -13,7 +18,7 @@
                         @endforeach
                     </select>
                     
-                    <select name="annee" class="text-xs border-gray-300 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-purple-500">
+                    <select name="annee"  class="text-xs border-gray-300 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-purple-500">
                         @foreach(range(date('Y')-2, date('Y')+1) as $a)
                             <option value="{{ $a }}" {{ date('Y') == $a ? 'selected' : '' }}>{{ $a }}</option>
                         @endforeach
@@ -28,6 +33,7 @@
                 </button>
             </form>
     </div>
+    @endif
     <x-layouts.table createRoute="documents.create" createLabel="Nouvel Avoir">
         
         @if(session('success'))
@@ -81,18 +87,20 @@
                             </a>
 
                             {{-- ÉDITION --}}
-                            <button type="button"
-                                    data-edit-url="{{ route('documents.edit', $document->id) }}"
-                                    onclick="event.stopPropagation();"
-                                    class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                                    title="Modifier">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2.25 2.25 0 113.182 3.182L11.818 13H8v-3.818l8.773-8.773z" />
-                                </svg>
-                            </button>
+                             @if (auth()->check() && auth()->user()->role != 'visiteur')
+                                <button type="button"
+                                        data-edit-url="{{ route('documents.edit', $document->id) }}"
+                                        onclick="event.stopPropagation();"
+                                        class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                        title="Modifier">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2.25 2.25 0 113.182 3.182L11.818 13H8v-3.818l8.773-8.773z" />
+                                    </svg>
+                                </button>
+                            @endif
 
                             {{--  RÈGLEMENT / REMBOURSEMENT --}}
-                            @if($document->solde != 0)
+                            @if($document->solde != 0 && auth()->check() && auth()->user()->role != 'visiteur')
                                 <button type="button"
                                         onclick="event.stopPropagation(); openModal('{{ route('reglements.create', ['document_id' => $document->id, 'client_id' => $document->client_id]) }}')"
                                         class="p-1.5 text-gray-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all"
@@ -110,6 +118,7 @@
                             @endif
 
                             {{--  MENU PLUS ACTIONS --}}
+                             @if (auth()->check() && auth()->user()->role != 'visiteur')
                             <div x-data="{ open: false }" class="inline-block">
                                 <button @click.stop="open = !open" @click.outside="open = false" 
                                         type="button" 
@@ -137,6 +146,7 @@
                                     </div>
                                 </div>
                             </div>
+                            @endif
                         </div>
                     </td>
                             

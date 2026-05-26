@@ -6,7 +6,7 @@
 
 <div class="py-12">
     <div class=" mx-auto sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
 
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
                 <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Chiffre d'Affaires (Mois)</p>
@@ -15,9 +15,9 @@
             </div>
 
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Devis en attente</p>
-                <p class="text-3xl font-bold  text-gray-900 dark:text-white mt-1">
-                    {{ $pending_quotes_count }} </p>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Chiffre d'Affaires (6 derniers mois)</p>
+                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1">
+                    {{ number_format($ca_6_mois ?? 0, 2, ',', ' ') }} </p>
             </div>
 
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
@@ -25,14 +25,53 @@
                 <p class="text-3xl font-bold text-red-500 mt-1">
                     {{ number_format($unpaid_total ?? 0, 2, ',', ' ') }} </p>
             </div>
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
+                <form method="GET" action="{{route('dashboard')}}" >
+                    <select name="annee" onchange="this.form.submit()" class="block w-full mt-1 rounded-md border-gray-300 dark:bg-gray-800 dark:text-white shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <option value="2024" {{ request('annee') == '2024'? 'selected' : '' }}>2024</option>
+                            <option value="2025" {{ request('annee') == '2025'? 'selected' : '' }}>2025</option>
+                            <option value="2026" {{ request('annee') == '2026'? 'selected' : '' }}>2026</option>
+                    </select>
+                     @foreach ($ca_client as $client)
+                        <p class="text-1xl font-bold  text-gray-900 dark:text-white mt-1">
+                            {{ $client->nom_client }} : {{ number_format($client->total_ca ?? 0, 2, ',', ' ') }} 
+                        </p>
+                    @endforeach
+                </form>
+               
+            </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
+
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Devis en attente</p>
+                <p class="text-3xl font-bold  text-gray-900 dark:text-white mt-1">
+                    {{ $pending_quotes_count }} </p>
+            </div>
+
+            
             
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
                 <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nouveaux Clients (Mois)</p>
                 <p class="text-3xl font-bold  text-gray-500 dark:text-gray-400 mt-1">
                     {{ $new_clients_count }} </p>
             </div>
-
+           
         </div>
+        
+         <div class="w-full bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5 mb-6">
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Top Clients (6 derniers mois)</p>
+                @foreach($top_clients as $client)
+                    <p class="text-1xl font-bold  text-gray-900 dark:text-white mt-1">
+                        {{ $client->nom_client }} : {{ number_format($client->total_ca ?? 0, 2, ',', ' ') }} 
+                    </p>
+                @endforeach
+        </div>
+        <div  class="w-full bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5 mb-6" style="height: 250px; position: relative;">
+            <h3 class="text-md font-semibold text-gray-900 dark:text-gray-400 mb-4">Évolution du Chiffre d'Affaires (6 derniers mois)</h3>
+            <canvas id="caChart"></canvas>
+        </div>
+        
         <!-- Grille des Raccourcis (Shortcuts Grid) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-6">
 
@@ -292,5 +331,35 @@
     </div>
 </div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx=document.getElementById('caChart');
+    const data = {
+        labels: @json($graphe_ca->pluck('mois')->map(function($mois) {
+            return DateTime::createFromFormat('!m', $mois)->format('M');
+        })),
+        datasets: [{
+            label: 'Chiffre d\'Affaires',
+            data: @json($graphe_ca->pluck('montant')),
+            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+            borderColor: 'rgba(59, 130, 246, 1)',
+            borderWidth: 1,
+            fill: true,
+            tension: 0.4
+        }]
+    };
+    const config = {
+        type: 'line',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+        }
+      };
+  
+      const myChart = new Chart(
+        ctx,
+        config
+      );
+</script>
 </x-layouts.app>

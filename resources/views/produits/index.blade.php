@@ -53,6 +53,7 @@
                             class="group cursor-pointer hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition-all">
                             
                             <td class="px-6 py-4 whitespace-nowrap text-center">
+                                @if (auth()->check() && auth()->user()->role != 'visiteur')
                                 <div class="flex items-center justify-center space-x-2">
                                     {{-- Édition --}}
                                     <button type="button"
@@ -78,6 +79,7 @@
                                         </button>
                                     </form>
                                 </div>
+                                @endif
                             </td>
 
                             <td class="px-6 py-4 text-center font-mono text-sm font-semibold text-gray-600 dark:text-gray-400">
