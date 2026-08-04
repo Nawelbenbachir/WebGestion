@@ -1,6 +1,7 @@
 <?php
 
 namespace Database\Factories;
+use App\Models\Societe;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -13,7 +14,7 @@ class ProduitFactory extends Factory
     {
         $codeNumber = $this->faker->unique()->numberBetween(100, 9999);
         return [
-            'id_societe'   => rand(1, 3),
+            'id_societe'   => Societe::factory(), 
             'code_produit' => 'PRD-' . str_pad($codeNumber, 4, '0', STR_PAD_LEFT),
             'code_comptable' => $this->faker->numerify('7###'),
             'description'    => $this->faker->words(10, true),

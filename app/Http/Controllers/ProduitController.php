@@ -153,11 +153,11 @@ class ProduitController extends Controller
     public function update(Request $request, Produit $produit)
     {
         $societeId = session('current_societe_id');
-
-        //  SÉCURITÉ : Vérification IDOR (Insecure Direct Object Reference)
-        if ($produit->id_societe !== $societeId) {
+        
+        if ($produit->id_societe !==(int) $societeId) {
             abort(403, 'Accès non autorisé à ce produit.');
         }
+        
 
         //  SÉCURITÉ : Scoper les règles 'unique' à la société active et ignorer l'ID du produit
         $validated = $request->validate([

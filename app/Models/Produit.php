@@ -20,4 +20,7 @@ class Produit extends Model
         'qt_stock',
         'categorie',
     ];
+    protected $casts=[
+        'id_societe' => 'integer',
+    ];
 }
