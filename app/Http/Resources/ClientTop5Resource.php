@@ -19,7 +19,6 @@ class ClientTop5Resource extends JsonResource
             'id_client'=>$this->client_id ?? null,
             'nom/societe'=>$this->nom?? null,
             'chiffre_affaire'=>$this->total_ca ?? null,
-            'annee'=>$this->annee ?? null,
         ];
     }
 }

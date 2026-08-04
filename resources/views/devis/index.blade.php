@@ -35,14 +35,14 @@
                 </ul>
             </div>
         @endif
-<form method="GET" action="{{route('devis.index')}}" >
+<!-- <form method="GET" action="{{route('devis.index')}}" >
          <select name="statut_choix" onchange="this.form.submit()" class="bg-gray-50/50 dark:bg-gray-700/50 mb-5">
             <option value=""> Tous </option>
             <option value="brouillon">Brouillon </option>
             <option value="envoye"> Envoyé </option>
             <option value="paye">Payé </option>
         </select> 
-</form>
+</form> -->
         @if($documents->isEmpty())
             <div class="flex flex-col items-center justify-center py-12 text-gray-500">
                 <p>Aucun document enregistré.</p>

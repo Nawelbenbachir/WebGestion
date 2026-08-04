@@ -90,7 +90,12 @@ class AuthenticatedSessionController extends Controller
         }
         
        
-
+        if (Auth::user()->date_derniere_modif_mdp) {
+            $monthSinceLastChange = now()->diffInMonths(Auth::user()->date_derniere_modif_mdp);
+            if ($monthSinceLastChange >= 1) {
+                return redirect()->route('users.edit')->withErrors('Votre mot de passe a expiré. Veuillez le changer pour continuer.');
+            }
+        }
         return redirect()->intended('/tableau-de-bord'); 
     }
     

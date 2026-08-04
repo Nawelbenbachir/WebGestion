@@ -26,6 +26,7 @@ class User extends Authenticatable
         'password',
         'role',
         'last_active_societe_id',
+        'derniere_modif_mdp',
     ];
 
     /**

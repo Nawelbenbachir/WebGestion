@@ -2,10 +2,10 @@
     <x-slot name="navigation">
         <x-navigation></x-navigation>
     </x-slot>
-    <form method="GET" action="{{route('avoirs.index')}}" class="mb-4">
+    <!-- <form method="GET" action="{{route('avoirs.index')}}" class="mb-4">
         <input type="date" onchange="this.form.submit()" class= "rounded-md border-gray-300 dark:bg-gray-700 dark:text-white" name="date_debut" value="{{ request('date_debut') }}">
         <input type="date" onchange="this.form.submit()" class="rounded-md border-gray-300 dark:bg-gray-700 dark:text-white" name="date_fin" value="{{ request('date_fin') }}">
-    </form>
+    </form> -->
    @if (auth()->check() && auth()->user()->role != 'visiteur')
     <div>
             <form action="{{ route('export.compta') }}" method="GET" class="flex items-center gap-2 bg-white dark:bg-gray-800 p-2 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">

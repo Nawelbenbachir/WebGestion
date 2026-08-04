@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Societe;
+use App\Models\HistoriqueMdp;
 
 class UserController extends Controller
 {
@@ -70,6 +71,8 @@ class UserController extends Controller
             'email'     => 'required|email|max:255|unique:users,email',
             'password'  => 'required|string|min:8|confirmed', 
             'role'      => 'nullable|string|in:admin,manager,user', 
+            'date_derniere_modif_mdp' => now(),
+            
             
         ]);
          $currentSocieteId = session('current_societe_id');
@@ -88,6 +91,7 @@ class UserController extends Controller
             'password' => Hash::make($validated['password']), 
             'societe_id' => $currentSocieteId, 
             'last_active_societe_id' => $currentSocieteId,
+            'date_derniere_modif_mdp' => now(),
 
         ]);
         
@@ -132,13 +136,15 @@ class UserController extends Controller
 
         // Mettre à jour le mot de passe seulement s'il est fourni
         if (!empty($validated['password'])) {
+            //on vérifie qu'il n'existe pas déjà 
+            if ()
             $dataToUpdate['password'] = Hash::make($validated['password']);
         }
 
-        // 3. Mise à jour
+        //  Mise à jour
         $user->update($dataToUpdate);
 
-        // 4. Réponse (pour le modal AJAX)
+        // Réponse (pour le modal AJAX)
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json(['success' => true, 'redirect' => route('user.index'),'message' => 'Utilisateur mis à jour avec succès.']);
         }

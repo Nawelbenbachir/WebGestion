@@ -25,7 +25,7 @@
                 <p class="text-3xl font-bold text-red-500 mt-1">
                     {{ number_format($unpaid_total ?? 0, 2, ',', ' ') }} </p>
             </div>
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
+            <!-- <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5">
                 <form method="GET" action="{{route('dashboard')}}" >
                     <select name="annee" onchange="this.form.submit()" class="block w-full mt-1 rounded-md border-gray-300 dark:bg-gray-800 dark:text-white shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                             <option value="2024" {{ request('annee') == '2024'? 'selected' : '' }}>2024</option>
@@ -39,7 +39,7 @@
                     @endforeach
                 </form>
                
-            </div>
+            </div> -->
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
 
@@ -59,18 +59,18 @@
            
         </div>
         
-         <div class="w-full bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5 mb-6">
+         <!-- <div class="w-full bg-white dark:bg-gray-800 overflow-hidden shadow-xl rounded-lg p-5 mb-6">
                 <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Top Clients (6 derniers mois)</p>
                 @foreach($top_clients as $client)
                     <p class="text-1xl font-bold  text-gray-900 dark:text-white mt-1">
                         {{ $client->nom_client }} : {{ number_format($client->total_ca ?? 0, 2, ',', ' ') }} 
                     </p>
                 @endforeach
-        </div>
-        <div  class="w-full bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5 mb-6" style="height: 250px; position: relative;">
+        </div> -->
+        <!-- <div  class="w-full bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5 mb-6" style="height: 250px; position: relative;">
             <h3 class="text-md font-semibold text-gray-900 dark:text-gray-400 mb-4">Évolution du Chiffre d'Affaires (6 derniers mois)</h3>
             <canvas id="caChart"></canvas>
-        </div>
+        </div> -->
         
         <!-- Grille des Raccourcis (Shortcuts Grid) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-6">
@@ -331,7 +331,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const ctx=document.getElementById('caChart');
     const data = {
@@ -361,5 +361,5 @@
         ctx,
         config
       );
-</script>
+</script> -->
 </x-layouts.app>
