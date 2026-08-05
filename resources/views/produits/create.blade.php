@@ -42,17 +42,19 @@
                     <input type="number" name="prix_ht" id="prix_ht" step="0.01"
                            value="{{ old('prix_ht') }}"
                            required
-                           class="w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1">
+                           class="no-spinner w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1">
                     <x-input-error :messages="$errors->get('prix_ht')" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium dark:text-gray-300">TVA (%)</label>
                     <select name="tva" id="tva" required
-                            class="w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1 text-sm">
+                        class="w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1 text-sm">
                         <option value="">-- Sélectionner --</option>
-                        <option value="20"  @selected(old('tva') == '20')>20%</option>
-                        <option value="10"  @selected(old('tva') == '10')>10%</option>
-                        <option value="5.5" @selected(old('tva') == '5.5')>5.5%</option>
+                        <option value="20"  @selected(old('tva') == '20')>20 %</option>
+                        <option value="10"  @selected(old('tva') == '10')>10 %</option>
+                        <option value="5.5" @selected(old('tva') == '5.5')>5,5 %</option>
+                        <option value="2.1" @selected(old('tva') == '2.1')>2,1 %</option>
+                        <option value="0"   @selected(old('tva') == '0')>0 % (exonéré)</option>
                     </select>
                     <x-input-error :messages="$errors->get('tva')" />
                 </div>
@@ -63,7 +65,7 @@
                 <label class="block text-xs font-medium dark:text-gray-300">Stock</label>
                 <input type="number" name="qt_stock" id="qt_stock"
                        value="{{ old('qt_stock', 0) }}"
-                       class="w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1">
+                       class="no-spinner w-full rounded border-gray-300 dark:bg-gray-800 dark:text-white px-2 py-1">
                 <x-input-error :messages="$errors->get('qt_stock')" />
             </div>
         </div>
