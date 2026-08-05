@@ -33,7 +33,6 @@ class LigneDocument extends Model
     }
     public function reglements()
     {
-    
         return $this->hasMany(Reglement::class, 'document_id'); 
     }
 }

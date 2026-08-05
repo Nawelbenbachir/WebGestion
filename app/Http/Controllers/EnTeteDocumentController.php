@@ -410,6 +410,12 @@ class EnTeteDocumentController extends Controller
         $document = EnTeteDocument::where('societe_id', $societeId)->findOrFail($id);
         
         $type = $document->type_document;
+
+        //On ne supprime pas une facture 
+        if ($type=='F' ) {
+            return back()->withErrors(['error' => 'Impossible de supprimer une facture. Veuillez créer un avoir si nécessaire.']);
+        }
+        //Un devis transformé en facture ne peut plus être supprimé 
         if ($type=='D' && $document->statut=='envoye'){
             return back()->withErrors(['error' => 'Ce devis est déjà transformé et ne peut plus être supprimé.']);
 

@@ -51,14 +51,14 @@ class ClientController extends Controller
             return back()->withErrors('Erreur : Aucune société de travail sélectionnée.');
         }
 
-        //  SÉCURITÉ : Scoper les règles 'unique' à la société active
-        $validate = $request->validate([
-            // code_cli doit être unique DANS CETTE SOCIÉTÉ
+        
+        $validate = $request->validate([ 
             'code_cli' => [
                 'nullable', 
                 'string', 
                 Rule::unique('clients', 'code_cli')->where(fn ($query) => $query->where('id_societe', $societeId)),
             ],
+
             // code_comptable doit être unique DANS CETTE SOCIÉTÉ
             'code_comptable' => [
                 'nullable', 
@@ -69,7 +69,7 @@ class ClientController extends Controller
             'prenom'            => 'nullable|string|max:255',
             'societe'           => 'required|string|max:255',
             'reglement'         => 'nullable|in:virement,cheques,especes',
-            // L'email peut être unique par société (bien que moins courant, c'est plus sécuritaire)
+            // L'email peut être unique par société 
             'email' => [
                 'nullable', 
                 'email', 
@@ -125,14 +125,14 @@ class ClientController extends Controller
     {
         $societeId = session('current_societe_id');
 
-        //  SÉCURITÉ : Vérification IDOR (Insecure Direct Object Reference)
+       
         if ($client->id_societe !== $societeId) {
             abort(403, 'Accès non autorisé à ce client.');
         }
         
-        //  SÉCURITÉ : Scoper les règles 'unique' à la société active et ignorer l'ID du client
+        
         $validated = $request->validate([
-            // code_cli unique DANS CETTE SOCIÉTÉ, ignorer l'ID actuel
+            
             'code_cli' => [
                 'required', 
                 'string', 
@@ -140,7 +140,7 @@ class ClientController extends Controller
                     ->where(fn ($query) => $query->where('id_societe', $societeId))
                     ->ignore($client->id),
             ],
-            // code_comptable unique DANS CETTE SOCIÉTÉ, ignorer l'ID actuel
+           
             'code_comptable' => [
                 'required', 
                 'string', 
@@ -153,7 +153,7 @@ class ClientController extends Controller
             'prenom'            => 'nullable|string|max:255',
             'reglement'         => 'nullable|in:virement,cheques,especes',
             'type'              => 'required|string|in:particulier,artisan,entreprise',
-            // Email unique DANS CETTE SOCIÉTÉ, ignorer l'ID actuel
+            
             'email' => [
                 'nullable',
                 'email',
