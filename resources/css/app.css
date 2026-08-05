@@ -1,3 +1,42 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+#produit-dropdown {
+    @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl divide-y divide-gray-100 dark:divide-gray-800;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.produit-result {
+    @apply flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800;
+}
+
+.produit-nom {
+    @apply text-sm text-gray-900 dark:text-white;
+}
+
+.produit-ref {
+    @apply text-xs text-gray-500 mt-0.5;
+}
+
+.produit-prix {
+    @apply text-sm font-semibold text-blue-600 dark:text-blue-400;
+}
+input[readonly]::-webkit-outer-spin-button,
+input[readonly]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[readonly] {
+    -moz-appearance: textfield;
+}
+/* Dans app.css, à la suite */
+.quantite::-webkit-outer-spin-button,
+.quantite::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.quantite {
+    -moz-appearance: textfield;
+}

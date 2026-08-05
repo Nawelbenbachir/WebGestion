@@ -60,7 +60,7 @@
 @if (!$hideModal)
 {{-- Modal unique pour create/edit --}}
 <div id="modal" class="fixed inset-0 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-5xl relative flex flex-col max-h-[90vh] border border-gray-200 dark:border-gray-700">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-6xl  relative flex flex-col max-h-[90vh] border border-gray-200 dark:border-gray-700">
 
         <!-- Bouton fermer -->
         <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors z-10">
@@ -117,7 +117,89 @@ document.addEventListener('DOMContentLoaded', () => {
     
     
 });
+// --- Dropdown produit : état partagé (un seul dropdown pour toute l'app) ---
+let produitDropdownEl = null;
+let produitActiveInput = null;
 
+function getProduitDropdown() {
+ if (!produitDropdownEl) {
+        produitDropdownEl = document.createElement('div');
+        produitDropdownEl.id = 'produit-dropdown';
+        produitDropdownEl.className = 'hidden absolute z-50 w-80';
+
+        document.body.appendChild(produitDropdownEl);
+
+      produitDropdownEl.addEventListener('mousedown', (e) => {
+            const item = e.target.closest('.produit-result');
+            if (!item || !produitActiveInput) return;
+            const row = produitActiveInput.closest('tr');
+            produitActiveInput.value = item.dataset.code;
+            row.querySelector('.description').value = item.dataset.description;
+            row.querySelector('.prix').value = parseFloat(item.dataset.prix).toFixed(2);
+            row.querySelector('.tva').value = parseFloat(item.dataset.tva).toString();  // ← le fix
+
+            row.querySelector('.quantite').dispatchEvent(new Event('input', { bubbles: true }));
+            closeProduitDropdown();
+        });
+
+        document.addEventListener('click', e => {
+            if (produitActiveInput && !produitDropdownEl.contains(e.target) && e.target !== produitActiveInput) {
+                closeProduitDropdown();
+            }
+        });
+       window.addEventListener('scroll', (e) => {
+            // On ignore le scroll interne du dropdown (sa propre barre de défilement)
+            if (produitDropdownEl && produitDropdownEl.contains(e.target)) return;
+            closeProduitDropdown();
+        }, true);
+    }
+    return produitDropdownEl;
+}
+
+function renderProduitResults(produits) {
+    const dropdown = getProduitDropdown();
+    dropdown.innerHTML = produits.length
+        ? produits.map(p => `
+            <div class="produit-result" data-code="${p.code}" data-prix="${p.prix}" data-tva="${p.tva}" data-description="${p.description.replace(/"/g, '&quot;')}">
+                <div>
+                    <div class="produit-nom">${p.description}</div>
+                    <div class="produit-ref">${p.code}</div>
+                </div>
+                <div class="produit-prix">${parseFloat(p.prix).toFixed(2)} €</div>
+            </div>`).join('')
+        : '<div class="px-3 py-2 text-sm text-gray-500">Aucun résultat</div>';
+}
+
+function openProduitDropdown(input, container) {
+    produitActiveInput = input;
+    const dropdown = getProduitDropdown();
+    const query = input.value.trim().toLowerCase();
+    const filtered = (container._produitsData || []).filter(p =>
+        p.description.toLowerCase().includes(query) || p.code.toLowerCase().includes(query)
+    ).slice(0, 20);
+    renderProduitResults(filtered);
+
+    const rect = input.getBoundingClientRect();
+    dropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
+    dropdown.style.left = `${rect.left + window.scrollX}px`;
+    dropdown.style.width = `${Math.max(rect.width, 280)}px`;
+    dropdown.classList.remove('hidden');
+}
+
+function closeProduitDropdown() {
+    if (produitDropdownEl) produitDropdownEl.classList.add('hidden');
+    produitActiveInput = null;
+}
+
+// Appelée depuis initDevisForm à chaque ouverture de modale
+function initProduitDropdown(container) {
+    const tbody = container.querySelector('#lignesTable tbody');
+    const table = container.querySelector('#lignesTable');
+    if (!tbody) return;
+    container._produitsData = JSON.parse(table.dataset.produits || '[]');
+    tbody.addEventListener('focusin', e => e.target.classList.contains('produit-input') && openProduitDropdown(e.target, container));
+    tbody.addEventListener('input', e => e.target.classList.contains('produit-input') && openProduitDropdown(e.target, container));
+}
 function openModal(url) {
     const content = document.getElementById('modal-content');
     // Affichage du loader
@@ -193,9 +275,7 @@ function closeModal() {
 
 function initDevisForm(container) {
     const tbody = container.querySelector('#lignesTable tbody');
-    const datalist = container.querySelector('#produits');
-    if (!tbody || !datalist) return;
-
+    initProduitDropdown(container);
     // ---  FONCTION POUR LE SIGNE (+ ou -) ---
     // On la place ici pour qu'elle soit accessible partout dans initDevisForm
     const getMultiplicateur = () => {
@@ -250,19 +330,6 @@ function initDevisForm(container) {
 
     // --- GESTION DU CHOIX DE PRODUIT ET QUANTITÉ ---
     tbody.addEventListener('input', e => {
-        if (e.target.classList.contains('produit-input')) {
-            const val = e.target.value;
-            const row = e.target.closest('tr');
-            const option = Array.from(datalist.options).find(opt => opt.value === val);
-
-            if (option) {
-                row.querySelector('.description').value = option.dataset.designation || '';
-                row.querySelector('.prix').value = option.dataset.prix || 0;
-                row.querySelector('.tva').value = option.dataset.tva || 0;
-                updateTotals();
-            }
-        }
-        
         if (e.target.classList.contains('quantite')) {
             updateTotals();
         }

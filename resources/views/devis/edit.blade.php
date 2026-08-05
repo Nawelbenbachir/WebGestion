@@ -117,53 +117,75 @@
             Lignes du document
         </div>
         <div class="p-4 overflow-x-auto">
-            <table class="w-full border-collapse border border-gray-300 dark:border-gray-700" id="lignesTable">
-                <thead class="bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
-                    <tr>
-                        <th class="border px-2 py-1">Produit</th>
-                        <th class="border px-2 py-1">Description</th>
-                        <th class="border px-2 py-1">Quantité</th>
-                        <th class="border px-2 py-1">Prix HT (€)</th>
-                        <th class="border px-2 py-1">TVA (%)</th>
-                        <th class="border px-2 py-1">Total TTC (€)</th>
+            @php
+                $produitsJson = $produits->map(fn($p) => [
+                    'id' => $p->id,
+                    'code' => $p->code_produit,
+                    'description' => $p->description,
+                    'prix' => $p->prix_ht,
+                    'tva' => $p->tva,
+                ])->values();
+            @endphp
+            <table class="w-full text-sm table-fixed" id="lignesTable" data-produits='@json($produitsJson)'>
+                <colgroup>
+                    <col class="w-28">
+                    <col>
+                    <col class="w-24">
+                    <col class="w-28">
+                    <col class="w-20">
+                    <col class="w-28">
+                    <col class="w-16">
+                </colgroup>
+                <thead>
+                    <tr class="text-xs uppercase text-gray-500 dark:text-gray-400">
+                        <th class="px-3 py-2 text-left font-medium">Produit</th>
+                        <th class="px-3 py-2 text-left font-medium">Description</th>
+                        <th class="px-3 py-2 text-right font-medium">Quantité</th>
+                        <th class="px-3 py-2 text-right font-medium">Prix HT (€)</th>
+                        <th class="px-3 py-2 text-right font-medium">TVA (%)</th>
+                        <th class="px-3 py-2 text-right font-medium">Total TTC (€)</th>
+                        <th class="px-3 py-2 w-16"></th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                     @foreach($document->lignes as $i => $ligne)
-                        <tr>
-                             <td>
-                                <input list="produits" 
-                                name="lignes[{{ $i }}][produit_code]" 
-                                placeholder="Choisir un produit..."
-                                class="produit-input"
-                                value="{{ old("lignes.$i.produit_code", $ligne->produit->code_produit ?? '') }}"
-                                >
-                            </td>
-                            <td>
-                                <input type="text" name="lignes[{{ $i }}][description]" readonly
-                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 description"
-                                       value="{{ old("lignes.$i.description", $ligne->description) }}">
-                            </td>
-                            <td>
-                                <input type="number" name="lignes[{{ $i }}][quantite]" value="{{ old("lignes.$i.quantite", $ligne->quantite) }}" min="1"
-                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-2 py-1 quantite">
-                            </td>
-                            <td>
-                                <input type="number" name="lignes[{{ $i }}][prix_unitaire_ht]" step="0.01" readonly
-                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 prix"
-                                       value="{{ old("lignes.$i.prix_unitaire_ht", $ligne->prix_unitaire_ht) }}"
-
-                            </td>
-                            <td>
-                                <input type="number" name="lignes[{{ $i }}][taux_tva]" step="0.1" readonly
-                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 tva"
-                                       value="{{ old("lignes.$i.taux_tva", $ligne->taux_tva) }}">
-                            </td>
-                            <td>
-                                <input type="number" name="lignes[{{ $i }}][total_ttc]" step="0.01" readonly
-                                       class="w-full rounded-md border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 total"
-                                       value="{{ old("lignes.$i.total_ttc", $ligne->total_ttc) }}">
-                            </td>
+                            <tr>
+                                <td class="px-3 py-2">
+                                    <input type="text" name="lignes[{{ $i }}][produit_code]" placeholder="Nom ou référence produit..." autocomplete="off"
+                                        class="produit-input w-full bg-transparent border-0 focus:ring-1 focus:ring-blue-500 rounded px-1 py-1 text-gray-900 dark:text-white"
+                                        value="{{ old("lignes.$i.produit_code", $ligne->produit->code_produit ?? '') }}">
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="text" name="lignes[{{ $i }}][description]" readonly
+                                    class="w-full bg-transparent border-0 px-1 py-1 text-gray-500 dark:text-gray-400 description truncate"
+                                    title="{{ $ligne->description }}"
+                                    value="{{ old("lignes.$i.description", $ligne->description) }}">
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="number" name="lignes[{{ $i }}][quantite]" min="1"
+                                        class="text-right w-full bg-transparent border-0 focus:ring-1 focus:ring-blue-500 rounded px-1 py-1 quantite"
+                                        value="{{ old("lignes.$i.quantite", $ligne->quantite) }}">
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="number" name="lignes[{{ $i }}][prix_unitaire_ht]" step="0.01" readonly
+                                        class="w-full bg-transparent border-0 px-1 py-1 text-right text-gray-500 dark:text-gray-400 prix"
+                                        value="{{ old("lignes.$i.prix_unitaire_ht", $ligne->prix_unitaire_ht) }}">
+                                </td>
+                               <td class="px-3 py-2">
+                                    <select name="lignes[{{ $i }}][taux_tva]"
+                                            class="w-full bg-transparent border-0 focus:ring-1 focus:ring-blue-500 rounded px-1 py-1 text-right text-gray-900 dark:text-white tva">
+                                        <option value="20"  @selected(old("lignes.$i.taux_tva", $ligne->taux_tva) == 20)>20 %</option>
+                                        <option value="10"  @selected(old("lignes.$i.taux_tva", $ligne->taux_tva) == 10)>10 %</option>
+                                        <option value="5.5" @selected(old("lignes.$i.taux_tva", $ligne->taux_tva) == 5.5)>5,5 %</option>
+                                        <option value="2.1" @selected(old("lignes.$i.taux_tva", $ligne->taux_tva) == 2.1)>2,1 %</option>
+                                        <option value="0"   @selected(old("lignes.$i.taux_tva", $ligne->taux_tva) == 0)>0 % (exonéré)</option>
+                                    </select>
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="number" name="lignes[{{ $i }}][total_ttc]" step="0.01" readonly
+                                        class="w-full bg-transparent border-0 px-1 py-1 font-medium text-right text-gray-900 dark:text-white total"
+                                        value="{{ old("lignes.$i.total_ttc", $ligne->total_ttc) }}">
+                                </td>
                             <td class="text-center flex justify-center gap-1">
                                 {{-- Bouton Ajouter --}}
                                 <button type="button" 
@@ -188,51 +210,21 @@
                 </tbody>
             
 
-            <datalist id="produits">
-                @foreach ($produits as $produit)
-                    <option value="{{ $produit->code_produit }}"
-                            data-id="{{ $produit->id }}"
-                            data-prix="{{ $produit->prix_ht }}"
-                            data-tva="{{ $produit->tva }}"
-                            data-designation="{{ $produit->description }}">
-                        {{ $produit->description }} ({{ $produit->code_produit }})
-                    </option>
-                @endforeach
-            </datalist>
-        </div>
+        
+        <tfoot class="border-t border-gray-200 dark:border-gray-700 font-bold">
+                <tr>
+                    <td colspan="3" class="text-right px-4 py-2 uppercase text-xs text-gray-500">Totaux du document</td>
+                    <td class="px-3 py-2 text-right"><span id="display_total_ht">{{ number_format($document->total_ht,2) }}</span> €</td>
+                    <td class="px-3 py-2 text-right"><span id="display_total_tva">{{ number_format($document->total_tva,2) }}</span> €</td>
+                    <td class="px-3 py-2 text-right bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                        <span id="display_total_ttc">{{ number_format($document->total_ttc,2) }}</span> €
+                    </td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
     </div>
-
-  
-
-  {{-- FOOTER ALIGNÉ --}}
-                <tfoot class="bg-gray-50 dark:bg-gray-800 font-bold">
-                    <tr>
-                        {{-- On fusionne les 3 premières colonnes --}}
-                        <td colspan="3" class="text-right px-4 py-2 uppercase text-xs text-gray-500">Totaux du document</td>
-                        
-                        {{-- Alignement sous Prix HT --}}
-                        <td class="border px-2 py-2 text-right">
-                            <span id="display_total_ht">{{ number_format($document->total_ht,2) }}</span> €
-                        </td>
-                        
-                        {{-- Alignement sous TVA --}}
-                        <td class="border px-2 py-2 text-right">
-                            <span id="display_total_tva">{{ number_format($document->total_tva,2) }}</span> €
-                        </td>
-                        
-                        {{-- Alignement sous Total TTC --}}
-                        <td class="border px-2 py-2 text-right bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
-                            <span id="display_total_ttc">{{ number_format($document->total_ttc,2) }}</span> €
-                        </td>
-                        
-                        {{-- Colonne vide sous les boutons d'action --}}
-                        <td class="bg-gray-100 dark:bg-gray-800/50"></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </div>
-    </table>
+</div>
 
     {{-- ACTIONS DÉCALÉES EN BAS À DROITE --}}
     <div class="flex justify-end items-center gap-3 p-4 border-t bg-gray-50 dark:bg-gray-900 rounded-b-lg mt-2">

@@ -131,13 +131,13 @@
                 <tbody>
                     @foreach($document->lignes as $i => $ligne)
                         <tr>
-                             <td>
-                                <input list="produits" 
-                                name="lignes[{{ $i }}][produit_code]" 
-                                placeholder="Choisir un produit..."
-                                class="produit-input"
-                                value="{{ old("lignes.$i.produit_code", $ligne->produit->code_produit ?? '') }}"
-                                >
+                             <td class="relative">
+                                <input type="text"
+                                     name="lignes[{{ $i }}][produit_code]"
+                                    placeholder="Nom ou référence produit..."
+                                    autocomplete="off"
+                                    class="produit-input w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white px-2 py-1"
+                                    value="{{ old("lignes.$i.produit_code", $ligne->produit->code_produit ?? '') }}">
                             </td>
                             <td>
                                 <input type="text" name="lignes[{{ $i }}][description]" readonly
@@ -232,6 +232,16 @@
             </table>
         </div>
     </div>
+    <!-- map les produits -->
+    <script>
+            window.produitsData = @json($produits->map(fn($p) => [
+                'id' => $p->id,
+                'code' => $p->code_produit,
+                'description' => $p->description,
+                'prix' => $p->prix_ht,
+                'tva' => $p->tva,
+            ])->values());
+    </script>
     </table>
 
     {{-- ACTIONS DÉCALÉES EN BAS À DROITE --}}
