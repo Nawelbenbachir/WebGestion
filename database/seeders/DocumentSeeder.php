@@ -32,7 +32,7 @@ class DocumentSeeder extends Seeder
                 continue;
             }
 
-            $types = ['F', 'A'];
+            $types = ['F', 'A','D'];
 
             foreach ($types as $type) {
                 $dernierDoc = EnTeteDocument::where('societe_id', $societe->id)
@@ -46,7 +46,7 @@ class DocumentSeeder extends Seeder
                     $parties = explode('-', $dernierDoc->code_document);
                     $sequence = (int)end($parties) + 1;
                 }
-                for ($i = 1; $i <= 3; $i++) {
+                for ($i = 1; $i <= 10; $i++) {
                     $client = Client::where('id_societe', $societe->id)
                                     ->inRandomOrder()
                                     ->first();
@@ -69,7 +69,13 @@ class DocumentSeeder extends Seeder
                     } else {
                         $codeDocument = sprintf('%s-%s-%03d', $type, $annee, $currentSequence);
                     }
-                   
+
+                    if ($type === 'F' or $type === 'A') {
+                                $statut = Arr::random(['brouillon', 'envoye', 'paye']);
+                            }
+                    else {
+                                $statut = Arr::random(['brouillon', 'envoye']);
+                    }
 
                         //  Création de l'en-tête
                         $document = EnTeteDocument::create([
@@ -86,7 +92,8 @@ class DocumentSeeder extends Seeder
                             'total_ht'      => 0,
                             'total_tva'     => 0,
                             'total_ttc'     => 0,
-                            'statut'        => Arr::random(['brouillon', 'envoye', 'paye']),
+                            'statut'        => $statut,
+                            
                         ]);
                         
                         $totalHTGlobal = 0;
